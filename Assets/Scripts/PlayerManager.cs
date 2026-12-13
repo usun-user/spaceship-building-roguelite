@@ -1,0 +1,106 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Audio;
+
+public class PlayerManager : MonoBehaviour
+{
+    [SerializeField] float moveSpeed = 6f;
+    [SerializeField] float jumpForce = 12f;
+    [SerializeField] Transform groundCheck;
+    [SerializeField] float groundCheckRadius = 0.15f;
+    [SerializeField] LayerMask groundLayer;
+
+    [SerializeField] AudioSource nonpersistentSoundSource;
+    [SerializeField] AudioClip gameOverSound, winSound;
+    [SerializeField] LevelUI uiScript;
+    [SerializeField] SpriteRenderer playerSpriteRenderer;
+    bool isPlaying;
+
+    Rigidbody2D rb;
+    float horizontalInput;
+    bool jumpRequested, isGrounded;
+
+    void Awake()
+    {
+        rb = GetComponent<Rigidbody2D>();
+    }
+
+    public void Setup()
+    {
+        SetPlayerVisibility(true);
+        SetPlayerActive(true);
+    }
+
+    void Update()
+    {
+        // Check whether the player is touching the ground
+        isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
+    }
+
+    private void FixedUpdate()
+    {
+        // Horizontal movement
+        rb.linearVelocity = new Vector2(horizontalInput * moveSpeed, rb.linearVelocity.y);
+
+        // Jump
+        if (jumpRequested && isGrounded)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
+        }
+
+        jumpRequested = false;
+    }
+
+    public void MoveLeft()
+    {
+        horizontalInput = -1f;
+    }
+
+    public void MoveRight()
+    {
+        horizontalInput = 1f;
+    }
+
+    public void StopMoving()
+    {
+        horizontalInput = 0f;
+    }
+
+    public void Jump()
+    {
+        jumpRequested = true;
+    }
+
+    void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (!isPlaying)
+            return;
+
+        if (collision.gameObject.CompareTag("Spike"))
+        {
+            nonpersistentSoundSource.PlayOneShot(gameOverSound);
+            uiScript.ToggleDeathPanel();
+            SetPlayerActive(false);
+            SetPlayerVisibility(false);
+        }
+        else if (collision.gameObject.CompareTag("Star"))
+        {
+            nonpersistentSoundSource.PlayOneShot(winSound);
+            uiScript.ToggleWinPanel();
+            SetPlayerActive(false);
+            SetPlayerVisibility(false);
+        }
+    }
+
+    public void SetPlayerActive(bool isActive)
+    {
+        isPlaying = isActive;
+    }
+
+    public void SetPlayerVisibility(bool isActive)
+    {
+        playerSpriteRenderer.enabled = isActive;
+    }
+}
