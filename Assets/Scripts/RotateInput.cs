@@ -14,12 +14,12 @@ public class RotateInput : MonoBehaviour
         }
     }
 
-    void AttemptRotateClockwise()
+    public void AttemptRotateClockwise()
     {
         LevelRotator.Instance.RotateClockwise();
     }
 
-    void AttemptRotateCounterClockwise()
+    public void AttemptRotateCounterClockwise()
     {
         LevelRotator.Instance.RotateCounterClockwise();
     }

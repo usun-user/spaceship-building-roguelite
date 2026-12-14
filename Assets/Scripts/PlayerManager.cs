@@ -19,7 +19,8 @@ public class PlayerManager : MonoBehaviour
     bool isPlaying;
 
     Rigidbody2D rb;
-    float horizontalInput;
+
+    float keyboardInput, mobileInput, finalInput;
     bool jumpRequested, isGrounded;
 
     void Awake()
@@ -35,14 +36,42 @@ public class PlayerManager : MonoBehaviour
 
     void Update()
     {
+        // Keyboard movement
+
+        keyboardInput = 0f;
+
+        if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow))
+        {
+            keyboardInput = -1f;
+        }
+        else if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow))
+        {
+            keyboardInput = 1f;
+        }
+        
+        if (Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.Space))
+        {
+            jumpRequested = true;
+        }
+
         // Check whether the player is touching the ground
         isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, groundLayer);
     }
 
     private void FixedUpdate()
     {
+        // Combine keyboard and mobile input
+        if (mobileInput != 0f)
+        {
+            finalInput = mobileInput;
+        }
+        else
+        {
+            finalInput = keyboardInput;
+        }
+
         // Horizontal movement
-        rb.linearVelocity = new Vector2(horizontalInput * moveSpeed, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(finalInput * moveSpeed, rb.linearVelocity.y);
 
         // Jump
         if (jumpRequested && isGrounded)
@@ -53,19 +82,21 @@ public class PlayerManager : MonoBehaviour
         jumpRequested = false;
     }
 
+    // Mobile button methods
+    
     public void MoveLeft()
     {
-        horizontalInput = -1f;
+        mobileInput = -1f;
     }
 
     public void MoveRight()
     {
-        horizontalInput = 1f;
+        mobileInput = 1f;
     }
 
     public void StopMoving()
     {
-        horizontalInput = 0f;
+        mobileInput = 0f;
     }
 
     public void Jump()

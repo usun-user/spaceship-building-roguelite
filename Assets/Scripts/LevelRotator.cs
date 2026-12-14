@@ -1,25 +1,32 @@
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class LevelRotator : MonoBehaviour
 {
     public static LevelRotator Instance;
 
-    //[SerializeField] AudioClip rotateSound, wallDisappearSound;
-    //[SerializeField] AudioSource nonpersistentSoundSource;
     [SerializeField] Rigidbody2D levelBody;
-    [SerializeField] float rotationSpeed = 180f;
+    [SerializeField] float rotationSpeed = 90f;
     [SerializeField] float rotationAmount = 90f;
+
+    [System.Serializable]
+    public class TileGroup
+    {
+        public Tilemap tilemap;
+        public Vector3Int[] tilePositions;
+    }
 
     [System.Serializable]
     public class ObjectGroup
     {
         public int associatedNumber;
         public GameObject[] objects;
+        public TileGroup[] tileGroups;
     }
 
     public ObjectGroup[] objectGroups;
 
-    float targetAngle;
+    float targetAngle, previousAngle, angularVelocity;
     bool isRotating;
     int rotateNumber;
 
@@ -50,16 +57,46 @@ public class LevelRotator : MonoBehaviour
 
         GameManager.Instance.levelUIScript.IncreaseRotationText(rotateNumber);
 
-        foreach (ObjectGroup group in objectGroups)
+        // Deactivate objects and remove tiles
+        if (objectGroups != null)
         {
-            if (rotateNumber == group.associatedNumber)
+            foreach (ObjectGroup group in objectGroups)
             {
-                foreach (GameObject obj in group.objects)
+                if (rotateNumber == group.associatedNumber)
                 {
-                    obj.SetActive(false);
+                    // Deactivate GameObjects
+                    if (group.objects != null)
+                    {
+                        foreach (GameObject obj in group.objects)
+                        {
+                            if (obj != null)
+                            {
+                                obj.SetActive(false);
+                            }
+                        }
+                    }
+
+                    // Remove Tiles
+                    if (group.tileGroups != null)
+                    {
+                        foreach (TileGroup tileGroup in group.tileGroups)
+                        {
+                            if (tileGroup.tilemap != null && tileGroup.tilePositions != null)
+                            {
+                                foreach (Vector3Int position in tileGroup.tilePositions)
+                                {
+                                    tileGroup.tilemap.SetTile(position, null);
+                                }
+                            }
+                        }
+                    }
+
+                    GameManager.Instance.nonpersistentSoundSource.PlayOneShot(GameManager.Instance.wallDisappearSound);
                 }
             }
         }
+
+        previousAngle = levelBody.rotation;
 
         targetAngle = levelBody.rotation + direction * rotationAmount;
     }
@@ -69,6 +106,22 @@ public class LevelRotator : MonoBehaviour
         if (!isRotating)
             return;
 
+        float oldAngle = levelBody.rotation;
+
+        float nextAngle = Mathf.MoveTowardsAngle(oldAngle, targetAngle, rotationSpeed * Time.fixedDeltaTime);
+
+        levelBody.MoveRotation(nextAngle);
+
+        angularVelocity = Mathf.DeltaAngle(oldAngle, nextAngle) / Time.fixedDeltaTime;
+
+        if (Mathf.Abs(Mathf.DeltaAngle(nextAngle, targetAngle)) < 0.01f)
+        {
+            levelBody.MoveRotation(targetAngle);
+            isRotating = false;
+            angularVelocity = 0f;
+        }
+
+        /*
         float nextAngle = Mathf.MoveTowardsAngle(levelBody.rotation, targetAngle, rotationSpeed * Time.fixedDeltaTime);
 
         levelBody.MoveRotation(nextAngle);
@@ -78,5 +131,6 @@ public class LevelRotator : MonoBehaviour
             levelBody.MoveRotation(targetAngle);
             isRotating = false;
         }
+        */
     }
 }
