@@ -1295,7 +1295,7 @@ MonoBehaviour:
   buttonSound: {fileID: 8300000, guid: 2d5b8019e95ae424db47032933433750, type: 3}
   soundSlider: {fileID: 474304957}
   musicSlider: {fileID: 1322873274}
-  levelSelectScrollRect: {fileID: 0}
+  levelSelectScrollRect: {fileID: 50479386}
   restartConfirmSettingsToggle: {fileID: 169904213}
 --- !u!1 &331173661
 GameObject:
@@ -2438,7 +2438,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: Gameplay
+          m_StringArgument: Level1
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &744836032
@@ -4103,7 +4103,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1390710517
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4727,7 +4727,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1919422323
 RectTransform:
   m_ObjectHideFlags: 0
